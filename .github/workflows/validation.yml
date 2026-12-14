@@ -1,0 +1,68 @@
+name: Validate and package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: cargo +stable fmt --all --check --manifest-path src-tauri/Cargo.toml
+      - run: cargo +stable clippy --locked --all-targets --manifest-path src-tauri/Cargo.toml -- -D warnings
+      - run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm audit
+      - run: cargo +stable install cargo-audit --version 0.23.0 --locked
+      - run: cargo audit --file src-tauri/Cargo.lock --target-os windows --target-arch x86_64
+      - name: Scan Git history
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'gitleaks.zip'
+          $scanner = Join-Path $env:RUNNER_TEMP 'gitleaks'
+          Invoke-WebRequest 'https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip' -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne 'D29144DEFF3A68AA93CED33DDDF84B7FDC26070ADD4AA0F4513094C8332AFC4E') {
+            throw 'Unexpected Gitleaks archive digest.'
+          }
+          Expand-Archive $zip $scanner
+          & (Join-Path $scanner 'gitleaks.exe') git --redact=100 --no-banner '--log-opts=--all' .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  windows-installers:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: npm ci
+      - run: pwsh -NoProfile -File scripts/build-windows.ps1
+      - run: pwsh -NoProfile -File scripts/collect-installers.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: vps-monitor-windows-x64
+          path: release/windows-x64
+          if-no-files-found: error

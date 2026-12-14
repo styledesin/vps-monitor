@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <FeatureGroup Id="VpsMonitorMainProgram">
+      <!-- Link this fragment without reparenting Tauri's mandatory Application feature. -->
+      <FeatureRef Id="MainProgram" IgnoreParent="yes">
+        <ComponentRef Id="Path" />
+      </FeatureRef>
+    </FeatureGroup>
+    <CustomAction Id="RequireMainProgram" Error="VPS Monitor Setup requires the MainProgram feature." />
+    <InstallExecuteSequence>
+      <!-- Feature states and a full-uninstall request are settled after InstallValidate. -->
+      <Custom Action="RequireMainProgram" After="InstallValidate">
+        NOT (REMOVE~="ALL") AND ((NOT Installed AND &amp;MainProgram &lt;&gt; 3) OR (Installed AND &amp;MainProgram = 2))
+      </Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>

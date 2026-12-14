@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible VPS Monitor problem
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: App and OS versions
+      description: Include Windows and, if relevant, Linux and systemd versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use demo mode or synthetic details. Remove private names, addresses, logs and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

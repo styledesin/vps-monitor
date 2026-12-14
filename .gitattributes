@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# Keep whitespace in upstream notices as supplied.
+THIRD_PARTY_LICENSES.txt -whitespace
+third-party/*.txt -whitespace

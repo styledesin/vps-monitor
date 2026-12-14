@@ -1,0 +1,16 @@
+name: Feature request
+description: Propose an improvement to VPS Monitor
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case
+      description: What are you trying to monitor or manage?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+    validations:
+      required: true

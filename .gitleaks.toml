@@ -1,0 +1,10 @@
+title = "VPS Monitor release scanning"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local tooling and generated dependencies"
+paths = [
+  '''(^|[\\/])(?:node_modules|dist|target|\.release-tools|release|\.git)(?:[\\/]|$)''',
+]
