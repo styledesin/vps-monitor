@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 - Add local server and systemd service management, direct OpenSSH connections and SSH config aliases.
 - Require known-host verification and key authentication. Connect only when requested.
